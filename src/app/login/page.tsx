@@ -4,12 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Lock, Mail, ArrowRight } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,13 +39,12 @@ export default function LoginPage() {
         .single();
 
       if (profile?.role === 'admin') {
-        router.push('/admin');
+        window.location.href = '/admin';
       } else if (profile?.role === 'creator') {
-        router.push('/painel');
+        window.location.href = '/painel';
       } else {
-        router.push('/explorar');
+        window.location.href = '/explorar';
       }
-      router.refresh();
     }
   }
 
@@ -102,13 +102,21 @@ export default function LoginPage() {
             <div className="relative">
               <Lock className="absolute left-3.5 top-3 h-4 w-4 text-zinc-500" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pl-10 pr-4 text-sm text-zinc-100 placeholder-zinc-600 focus:border-rose-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pl-10 pr-10 text-sm text-zinc-100 placeholder-zinc-600 focus:border-rose-500 focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-2.5 text-zinc-500 hover:text-zinc-300"
+                aria-label="Mostrar ou ocultar senha"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
