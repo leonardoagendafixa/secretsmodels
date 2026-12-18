@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL, calculatePlanPriceCents } from '@/lib/format';
 import { ProtectedMedia } from '@/components/ProtectedMedia';
@@ -49,7 +50,8 @@ async function CreatorProfileContent({
     }
   }
 
-  const { data: posts } = await supabase
+  const admin = createAdminClient();
+  const { data: posts } = await admin
     .from('posts')
     .select('id, texto, visibilidade, preco_centavos, created_at, post_media(id, storage_path, tipo)')
     .eq('creator_id', creator.id)
@@ -239,7 +241,7 @@ async function CreatorProfileContent({
                         </span>
                       </div>
 
-                      {post.texto && (
+                      {!locked && post.texto && (
                         <p className="mt-3 text-sm text-zinc-200 whitespace-pre-line">
                           {post.texto}
                         </p>
