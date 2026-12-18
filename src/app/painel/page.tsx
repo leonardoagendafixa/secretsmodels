@@ -64,6 +64,13 @@ async function PainelCriadoraContent() {
     .eq('status', 'active')
     .gt('expires_at', now.toISOString());
 
+  const { data: myPosts } = await supabase
+    .from('posts')
+    .select('id, texto, visibilidade, preco_centavos, created_at')
+    .eq('creator_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(30);
+
   const kycLabels: Record<string, string> = {
     not_submitted: 'Não enviado',
     pending: 'Em análise',
@@ -326,6 +333,74 @@ async function PainelCriadoraContent() {
               Publicar Post
             </button>
           </form>
+        </section>
+
+        {/* Meus Posts (Ver, Editar Preço/Visibilidade, Excluir) */}
+        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h2 className="text-base font-bold text-white">Meus Posts ({myPosts?.length ?? 0})</h2>
+          {!myPosts || myPosts.length === 0 ? (
+            <p className="mt-3 text-sm text-zinc-500">Você ainda não publicou nenhum post.</p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {myPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm text-zinc-200">
+                      {post.texto || '(Post sem legenda)'}
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {new Date(post.created_at).toLocaleDateString('pt-BR')} •{' '}
+                      <span className="uppercase text-rose-400">{post.visibilidade}</span>
+                      {post.visibilidade === 'ppv' ? ` (${formatBRL(post.preco_centavos)})` : ''}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <form action="/api/creator" method="POST" className="flex items-center gap-2">
+                      <input type="hidden" name="action" value="update_post" />
+                      <input type="hidden" name="postId" value={post.id} />
+                      <select
+                        name="visibilidade"
+                        defaultValue={post.visibilidade}
+                        className="rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-white"
+                      >
+                        <option value="subscribers">Assinantes</option>
+                        <option value="free">Gratuito</option>
+                        <option value="ppv">PPV</option>
+                      </select>
+                      <input
+                        type="number"
+                        name="precoPpv"
+                        step="0.01"
+                        min="0"
+                        defaultValue={(post.preco_centavos / 100).toFixed(2)}
+                        className="w-20 rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-white"
+                        placeholder="R$"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-zinc-800 px-3 py-1 text-xs font-semibold text-white hover:bg-zinc-700"
+                      >
+                        Salvar
+                      </button>
+                    </form>
+                    <form action="/api/creator" method="POST">
+                      <input type="hidden" name="action" value="delete_post" />
+                      <input type="hidden" name="postId" value={post.id} />
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-rose-600/20 px-3 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-600/30"
+                      >
+                        Excluir
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Preços, Promoções & Packs */}

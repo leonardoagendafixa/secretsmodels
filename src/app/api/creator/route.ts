@@ -167,6 +167,27 @@ export async function POST(request: NextRequest) {
     }
 
     await admin.from('creator_profiles').update(updates).eq('id', user.id);
+  } else if (action === 'update_post') {
+    const postId = String(formData.get('postId') ?? '');
+    const visibilidade = String(formData.get('visibilidade') ?? 'subscribers') as
+      | 'free'
+      | 'subscribers'
+      | 'ppv';
+    const precoPpvCents =
+      visibilidade === 'ppv' ? Math.round(Number(formData.get('precoPpv') ?? 0) * 100) : 0;
+
+    await admin
+      .from('posts')
+      .update({
+        visibilidade,
+        preco_centavos: precoPpvCents,
+        updated_at: now,
+      })
+      .eq('id', postId)
+      .eq('creator_id', user.id);
+  } else if (action === 'delete_post') {
+    const postId = String(formData.get('postId') ?? '');
+    await admin.from('posts').delete().eq('id', postId).eq('creator_id', user.id);
   }
 
   return NextResponse.redirect(new URL('/painel?sucesso=1', request.url), 303);
