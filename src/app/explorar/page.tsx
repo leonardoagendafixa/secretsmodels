@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL } from '@/lib/format';
 import { Search, Sparkles } from 'lucide-react';
@@ -28,6 +29,25 @@ async function ExplorarContent({
   }
 
   const { data: creators } = await query;
+  const admin = createAdminClient();
+
+  const creatorsWithMedia = await Promise.all(
+    (creators ?? []).map(async (c) => {
+      const [{ data: capa }, { data: avatar }] = await Promise.all([
+        c.capa_path
+          ? admin.storage.from('previews').createSignedUrl(c.capa_path, 3600)
+          : Promise.resolve({ data: null }),
+        c.avatar_path
+          ? admin.storage.from('previews').createSignedUrl(c.avatar_path, 3600)
+          : Promise.resolve({ data: null }),
+      ]);
+      return {
+        ...c,
+        capaUrl: capa?.signedUrl ?? null,
+        avatarUrl: avatar?.signedUrl ?? null,
+      };
+    })
+  );
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
@@ -78,22 +98,45 @@ async function ExplorarContent({
           </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {creators.map((creator) => (
+            {creatorsWithMedia.map((creator) => (
               <Link
                 key={creator.id}
                 href={`/${creator.slug}`}
                 className="group overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/40 transition hover:border-rose-500/50"
               >
-                <div className="h-32 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950" />
+                <div className="relative h-32 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 overflow-hidden">
+                  {creator.capaUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={creator.capaUrl}
+                      alt={`Capa de ${creator.nome}`}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  )}
+                </div>
                 <div className="p-5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-base font-bold text-white group-hover:text-rose-400 transition">
-                        {creator.nome}
-                      </h2>
-                      <p className="text-xs text-zinc-500">@{creator.slug}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-11 w-11 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-zinc-800 bg-zinc-800 text-xs font-bold text-rose-400">
+                        {creator.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={creator.avatarUrl}
+                            alt={creator.nome}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          creator.nome.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h2 className="truncate text-base font-bold text-white group-hover:text-rose-400 transition">
+                          {creator.nome}
+                        </h2>
+                        <p className="text-xs text-zinc-500">@{creator.slug}</p>
+                      </div>
                     </div>
-                    <span className="rounded-full bg-rose-600/15 px-3 py-1 text-xs font-semibold text-rose-300">
+                    <span className="shrink-0 rounded-full bg-rose-600/15 px-3 py-1 text-xs font-semibold text-rose-300">
                       {formatBRL(creator.preco_mensal_centavos)}/mês
                     </span>
                   </div>
