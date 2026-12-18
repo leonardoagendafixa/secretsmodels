@@ -7,13 +7,6 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import {
-  CategoryExplorerSection,
-  ExclusivePacksSection,
-  ExtraDiscoverySections,
-  HeroSpotlight,
-  TopModelsBanner,
-} from '@/components/HomeShowcase';
 
 const MARQUEE_ITEMS = [
   'CONTEÚDO EXCLUSIVO +18',
@@ -106,11 +99,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Full-width 10-Model Horizontal Sliding Strip */}
-        <section className="pb-12">
-          <HeroSpotlight />
-        </section>
-
         {/* Infinite Motion Marquee */}
         <div className="overflow-hidden border-y border-white/10 bg-zinc-950/80 py-3.5 backdrop-blur-md">
           <div className="flex w-max animate-marquee items-center gap-8">
@@ -126,20 +114,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Rotating / Filterable Top Models Banner */}
-        <TopModelsBanner />
-
-        {/* Exclusive Packs Section */}
-        <ExclusivePacksSection />
-
-        {/* 5 Extra Discovery Sections */}
-        <ExtraDiscoverySections />
-
-        {/* Interactive Style & Price Explorer */}
-        <CategoryExplorerSection />
-
         {/* Creator CTA Banner */}
-        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
+        <section className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
           <div className="relative overflow-hidden rounded-3xl border border-rose-500/30 bg-gradient-to-r from-rose-950/70 via-zinc-900/90 to-fuchsia-950/60 p-8 sm:p-12">
             <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
