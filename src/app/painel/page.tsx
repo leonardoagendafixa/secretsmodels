@@ -107,6 +107,46 @@ async function PainelCriadoraContent() {
           </div>
         </div>
 
+        {/* Publicar Conteúdo (Imagem/Vídeo + Bloqueio) — em destaque no topo */}
+        <section className="rounded-2xl border border-rose-500/40 bg-zinc-900/60 p-6 shadow-lg shadow-rose-950/20">
+          <h2 className="text-lg font-bold text-white">Publicar Conteúdo (Fotos / Vídeos)</h2>
+          <p className="mt-1 text-xs text-zinc-400">
+            Poste um texto rápido (ex: bom dia) ou anexe foto/vídeo para assinantes, gratuito ou PPV.
+          </p>
+          <form
+            action="/api/creator"
+            method="POST"
+            encType="multipart/form-data"
+            className="mt-4 space-y-4"
+          >
+            <input type="hidden" name="action" value="create_post" />
+            <textarea
+              name="texto"
+              rows={3}
+              placeholder="Escreva algo para seus fãs ou a legenda da sua publicação..."
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-sm text-white focus:border-rose-500 focus:outline-none"
+            />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Arquivo (Imagem ou Vídeo)</label>
+                <input
+                  type="file"
+                  name="media"
+                  accept="image/*,video/*"
+                  className="w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                />
+              </div>
+              <PostVisibilityControls />
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-rose-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-500 transition shadow-lg shadow-rose-600/20"
+            >
+              Publicar Post
+            </button>
+          </form>
+        </section>
+
         {/* Métricas */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
@@ -274,43 +314,6 @@ async function PainelCriadoraContent() {
               className="rounded-xl bg-zinc-800 px-5 py-2 text-xs font-semibold text-white hover:bg-zinc-700"
             >
               Salvar Perfil
-            </button>
-          </form>
-        </section>
-
-        {/* Publicar Conteúdo (Imagem/Vídeo + Bloqueio) */}
-        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
-          <h2 className="text-base font-bold text-white">Publicar Conteúdo (Fotos / Vídeos)</h2>
-          <form
-            action="/api/creator"
-            method="POST"
-            encType="multipart/form-data"
-            className="mt-4 space-y-4"
-          >
-            <input type="hidden" name="action" value="create_post" />
-            <textarea
-              name="texto"
-              rows={3}
-              placeholder="Escreva a legenda da sua publicação..."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-sm text-white focus:border-rose-500 focus:outline-none"
-            />
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <label className="mb-1 block text-xs text-zinc-400">Arquivo (Imagem ou Vídeo)</label>
-                <input
-                  type="file"
-                  name="media"
-                  accept="image/*,video/*"
-                  className="w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-                />
-              </div>
-              <PostVisibilityControls />
-            </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-rose-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-500 transition"
-            >
-              Publicar Post
             </button>
           </form>
         </section>
