@@ -183,6 +183,9 @@ async function CreatorProfileContent({
                     <span className="mt-1 text-lg font-bold text-white">
                       {formatBRL(preco1m)}
                     </span>
+                    <span className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-rose-600 py-1.5 text-xs font-semibold text-white">
+                      Assinar agora →
+                    </span>
                   </button>
                 </form>
 
@@ -200,6 +203,9 @@ async function CreatorProfileContent({
                     <span className="mt-1 text-lg font-bold text-white">
                       {formatBRL(preco3m)}
                     </span>
+                    <span className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-rose-500/40 bg-rose-600/15 py-1.5 text-xs font-semibold text-rose-300">
+                      Assinar 3 meses →
+                    </span>
                   </button>
                 </form>
 
@@ -216,6 +222,9 @@ async function CreatorProfileContent({
                     </span>
                     <span className="mt-1 text-lg font-bold text-white">
                       {formatBRL(preco6m)}
+                    </span>
+                    <span className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-rose-500/40 bg-rose-600/15 py-1.5 text-xs font-semibold text-rose-300">
+                      Assinar 6 meses →
                     </span>
                   </button>
                 </form>
@@ -356,6 +365,23 @@ async function CreatorProfileContent({
                               ? `Conteúdo avulso (${formatBRL(post.preco_centavos)})`
                               : 'Conteúdo exclusivo para assinantes'}
                           </p>
+                          <form action="/api/checkout" method="POST" className="mt-4">
+                            <input
+                              type="hidden"
+                              name="tipo"
+                              value={post.visibilidade === 'ppv' ? 'pack' : 'subscription'}
+                            />
+                            <input type="hidden" name="creatorId" value={creator.id} />
+                            <input type="hidden" name="plano" value="1_month" />
+                            <button
+                              type="submit"
+                              className="rounded-xl bg-rose-600 px-5 py-2 text-xs font-semibold text-white hover:bg-rose-500 transition shadow-lg shadow-rose-600/20"
+                            >
+                              {post.visibilidade === 'ppv'
+                                ? `Desbloquear por ${formatBRL(post.preco_centavos)}`
+                                : `Assinar por ${formatBRL(preco1m)}/mês`}
+                            </button>
+                          </form>
                         </div>
                       )}
                     </article>
