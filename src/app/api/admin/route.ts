@@ -145,6 +145,16 @@ export async function POST(request: NextRequest) {
     const status = String(formData.get('status') ?? 'active') as 'active' | 'suspended' | 'banned';
     await admin.from('profiles').update({ status, updated_at: now }).eq('id', userId);
     await admin.from('creator_profiles').update({ status, updated_at: now }).eq('id', userId);
+  } else if (action === 'toggle_verified') {
+    const userId = String(formData.get('userId') ?? '');
+    const verify = formData.get('verify') === 'true';
+    await admin
+      .from('creator_profiles')
+      .update({
+        kyc_status: verify ? 'approved' : 'not_submitted',
+        updated_at: now,
+      })
+      .eq('id', userId);
   } else if (action === 'create_user') {
     const email = String(formData.get('email') ?? '').trim();
     const password = String(formData.get('password') ?? '');

@@ -384,7 +384,27 @@ export default async function AdminPage() {
                   <span className="uppercase text-rose-400">{u.role}</span> •{' '}
                   <span className="uppercase text-zinc-400">{u.status}</span>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {u.role === 'creator' && (
+                    <form action="/api/admin" method="POST">
+                      <input type="hidden" name="action" value="toggle_verified" />
+                      <input type="hidden" name="userId" value={u.id} />
+                      <input type="hidden" name="verify" value="true" />
+                      <button className="rounded-lg bg-sky-600/20 px-2.5 py-1 text-sky-300 hover:bg-sky-600/30">
+                        Dar Selo
+                      </button>
+                    </form>
+                  )}
+                  {u.role === 'creator' && (
+                    <form action="/api/admin" method="POST">
+                      <input type="hidden" name="action" value="toggle_verified" />
+                      <input type="hidden" name="userId" value={u.id} />
+                      <input type="hidden" name="verify" value="false" />
+                      <button className="rounded-lg bg-zinc-800 px-2.5 py-1 text-zinc-300 hover:bg-zinc-700">
+                        Remover Selo
+                      </button>
+                    </form>
+                  )}
                   {u.status !== 'active' && (
                     <form action="/api/admin" method="POST">
                       <input type="hidden" name="action" value="user_status" />
