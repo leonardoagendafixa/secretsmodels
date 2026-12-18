@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
@@ -5,7 +6,7 @@ import { Navbar } from '@/components/Navbar';
 import { formatBRL, calculatePlanPriceCents } from '@/lib/format';
 import { Lock, Package, CheckCircle2, Flag } from 'lucide-react';
 
-export default async function CreatorProfilePage({
+async function CreatorProfileContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -65,10 +66,7 @@ export default async function CreatorProfilePage({
   const preco6m = calculatePlanPriceCents(preco1m, 6, creator.desconto_6_meses_percent);
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-
-      <main className="mx-auto max-w-4xl pb-16">
+    <main className="mx-auto max-w-4xl pb-16">
         {/* Capa */}
         <div className="h-44 sm:h-56 bg-gradient-to-br from-rose-950/70 via-zinc-900 to-zinc-950 border-b border-zinc-800" />
 
@@ -254,6 +252,28 @@ export default async function CreatorProfilePage({
           </section>
         </div>
       </main>
+  );
+}
+
+export default function CreatorProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-4xl px-4 py-12 text-sm text-zinc-400">
+            Carregando perfil...
+          </div>
+        }
+      >
+        <CreatorProfileContent params={params} />
+      </Suspense>
     </div>
   );
 }
