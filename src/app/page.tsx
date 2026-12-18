@@ -186,7 +186,20 @@ export default function HomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#060508] py-8 text-center text-xs text-zinc-500">
+      <footer className="relative z-10 border-t border-white/10 bg-[#060508] py-8 text-center text-xs text-zinc-500 space-y-3 px-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-zinc-400">
+          <Link href="/legal/termos" className="hover:text-white">Termos de Uso</Link>
+          <Link href="/legal/privacidade" className="hover:text-white">Privacidade (LGPD)</Link>
+          <Link href="/legal/conteudo" className="hover:text-white">Política de Conteúdo</Link>
+          <Link href="/legal/seguranca" className="hover:text-white">Segurança</Link>
+          <Link href="/legal/reclamacoes" className="hover:text-white">Reclamações</Link>
+          <Link href="/legal/pld-aml" className="hover:text-white">PLD/AML</Link>
+          <Link href="/legal/antitrafico" className="hover:text-white">Antitráfico</Link>
+          <Link href="/legal/2257" className="hover:text-white">USC 2257</Link>
+          <Link href="/legal/dmca" className="hover:text-white">DMCA</Link>
+          <Link href="/legal/faq" className="hover:text-white">FAQ</Link>
+          <Link href="/suporte" className="hover:text-white">Suporte</Link>
+        </div>
         <p>© 2026 SecretsModels. Todos os direitos reservados. +18</p>
       </footer>
     </div>

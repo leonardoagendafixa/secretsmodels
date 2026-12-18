@@ -282,7 +282,7 @@ async function CreatorProfileContent({
                 }`}
               >
                 <Package className="h-4 w-4" />
-                {allPosts.length} Postagens
+                {allPosts.length} {allPosts.length === 1 ? 'Postagem' : 'Postagens'}
               </Link>
               <Link
                 href={`/${creator.slug}?aba=midias`}
@@ -293,7 +293,7 @@ async function CreatorProfileContent({
                 }`}
               >
                 <Video className="h-4 w-4" />
-                {totalMidias} Mídias
+                {totalMidias} {totalMidias === 1 ? 'Mídia' : 'Mídias'}
               </Link>
             </div>
 
