@@ -359,6 +359,9 @@ BEGIN
     NULLIF(TRIM(NEW.raw_user_meta_data->>'username'), ''),
     'user_' || substr(NEW.id::text, 1, 8)
   );
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE username = v_username) THEN
+    v_username := v_username || '_' || substr(NEW.id::text, 1, 4);
+  END IF;
   v_display_name := COALESCE(
     NULLIF(TRIM(NEW.raw_user_meta_data->>'display_name'), ''),
     v_username
