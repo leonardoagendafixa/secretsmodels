@@ -252,7 +252,9 @@ async function CreatorProfileContent({
                         <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/80 py-10 text-center backdrop-blur-md">
                           <Lock className="h-6 w-6 text-rose-500" />
                           <p className="mt-2 text-xs font-medium text-zinc-300">
-                            Conteúdo exclusivo para assinantes
+                            {post.visibilidade === 'ppv'
+                              ? `Conteúdo avulso (${formatBRL(post.preco_centavos)})`
+                              : 'Conteúdo exclusivo para assinantes'}
                           </p>
                         </div>
                       )}

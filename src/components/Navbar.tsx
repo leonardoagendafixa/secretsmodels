@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { Compass, Home, MessageCircle, CreditCard, LayoutDashboard, Shield } from 'lucide-react';
+import { Compass, Home, MessageCircle, CreditCard, LayoutDashboard, Shield, LogOut } from 'lucide-react';
 
 export async function Navbar() {
   const supabase = await createClient();
@@ -78,6 +79,23 @@ export async function Navbar() {
                   <span className="hidden sm:inline">Admin</span>
                 </Link>
               )}
+              <form
+                action={async () => {
+                  'use server';
+                  const sb = await createClient();
+                  await sb.auth.signOut();
+                  redirect('/login');
+                }}
+              >
+                <button
+                  type="submit"
+                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-rose-400 transition"
+                  title="Sair"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Sair</span>
+                </button>
+              </form>
             </>
           ) : (
             <>
