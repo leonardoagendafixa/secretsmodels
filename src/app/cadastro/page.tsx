@@ -54,11 +54,9 @@ export default function CadastroPage() {
     }
 
     if (data.session) {
-      router.push(role === 'creator' ? '/painel' : '/explorar');
-      router.refresh();
+      window.location.href = role === 'creator' ? '/painel' : '/explorar';
     } else {
-      setSuccess(true);
-      setLoading(false);
+      window.location.href = '/login';
     }
   }
 
