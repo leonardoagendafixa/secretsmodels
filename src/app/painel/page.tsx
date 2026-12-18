@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL } from '@/lib/format';
 import { TrendingUp, Wallet, Clock, Users, ShieldCheck } from 'lucide-react';
 
-export default async function PainelCriadoraPage() {
+async function PainelCriadoraContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -63,9 +64,7 @@ export default async function PainelCriadoraPage() {
     .gt('expires_at', now.toISOString());
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
+    <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-white">Meu Painel</h1>
@@ -210,6 +209,24 @@ export default async function PainelCriadoraPage() {
           )}
         </section>
       </main>
+  );
+}
+
+export default function PainelCriadoraPage() {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-zinc-400">
+            Carregando painel...
+          </div>
+        }
+      >
+        <PainelCriadoraContent />
+      </Suspense>
     </div>
   );
 }

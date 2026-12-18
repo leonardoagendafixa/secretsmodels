@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL } from '@/lib/format';
 import { Shield, FileCheck, Banknote, AlertTriangle, LifeBuoy } from 'lucide-react';
 
-export default async function AdminPage() {
+async function AdminContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -30,9 +31,7 @@ export default async function AdminPage() {
     ]);
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
+    <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
         <div className="flex items-center gap-3">
           <Shield className="h-6 w-6 text-amber-400" />
           <h1 className="text-2xl font-bold text-white">Painel Administrativo</h1>
@@ -94,6 +93,24 @@ export default async function AdminPage() {
           </section>
         )}
       </main>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-zinc-400">
+            Carregando painel admin...
+          </div>
+        }
+      >
+        <AdminContent />
+      </Suspense>
     </div>
   );
 }

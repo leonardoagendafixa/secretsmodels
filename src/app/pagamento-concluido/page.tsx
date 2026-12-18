@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -5,7 +6,7 @@ import { getPaymentProvider } from '@/lib/payments/infinitepay';
 import { confirmOrderIdempotent } from '@/lib/payments/confirm-order';
 import { CheckCircle2, Clock } from 'lucide-react';
 
-export default async function PagamentoConcluidoPage({
+async function PagamentoConcluidoContent({
   searchParams,
 }: {
   searchParams: Promise<{
@@ -45,9 +46,7 @@ export default async function PagamentoConcluidoPage({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-      <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
+    <main className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center">
         {confirmed ? (
           <>
             <CheckCircle2 className="h-14 w-14 text-emerald-500" />
@@ -82,6 +81,32 @@ export default async function PagamentoConcluidoPage({
           </>
         )}
       </main>
+  );
+}
+
+export default function PagamentoConcluidoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    order_nsu?: string;
+    transaction_nsu?: string;
+    slug?: string;
+  }>;
+}) {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-md px-4 py-20 text-center text-sm text-zinc-400">
+            Validando pagamento...
+          </div>
+        }
+      >
+        <PagamentoConcluidoContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { RefreshCw } from 'lucide-react';
 
-export default async function AssinaturasPage() {
+async function AssinaturasContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -21,9 +22,7 @@ export default async function AssinaturasPage() {
     .order('expires_at', { ascending: false });
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8">
+    <main className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="text-2xl font-bold text-white">Minhas Assinaturas</h1>
         <p className="mt-1 text-sm text-zinc-400">
           Não há cobrança automática recorrente. Renove manualmente quando desejar.
@@ -89,6 +88,24 @@ export default async function AssinaturasPage() {
           </div>
         )}
       </main>
+  );
+}
+
+export default function AssinaturasPage() {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-zinc-400">
+            Carregando assinaturas...
+          </div>
+        }
+      >
+        <AssinaturasContent />
+      </Suspense>
     </div>
   );
 }

@@ -1,8 +1,9 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 
-export default async function SuportePage() {
+async function SuporteContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -33,9 +34,7 @@ export default async function SuportePage() {
     .order('created_at', { ascending: false });
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-      <main className="mx-auto max-w-3xl px-4 py-8 space-y-8">
+    <main className="mx-auto max-w-3xl px-4 py-8 space-y-8">
         <div>
           <h1 className="text-2xl font-bold text-white">Suporte e Denúncias</h1>
           <p className="text-sm text-zinc-400">
@@ -90,6 +89,24 @@ export default async function SuportePage() {
           )}
         </section>
       </main>
+  );
+}
+
+export default function SuportePage() {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-zinc-400">
+            Carregando suporte...
+          </div>
+        }
+      >
+        <SuporteContent />
+      </Suspense>
     </div>
   );
 }

@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { Compass } from 'lucide-react';
 
-export default async function FeedPage() {
+async function FeedContent() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -43,10 +44,7 @@ export default async function FeedPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-
-      <main className="mx-auto max-w-2xl px-4 py-8">
+    <main className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="text-2xl font-bold text-white">Seu Feed</h1>
 
         {posts.length === 0 ? (
@@ -90,6 +88,24 @@ export default async function FeedPage() {
           </div>
         )}
       </main>
+  );
+}
+
+export default function FeedPage() {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-2xl px-4 py-12 text-sm text-zinc-400">
+            Carregando feed...
+          </div>
+        }
+      >
+        <FeedContent />
+      </Suspense>
     </div>
   );
 }

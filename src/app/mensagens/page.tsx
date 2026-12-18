@@ -1,10 +1,11 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { ChatClient } from '@/components/ChatClient';
 
-export default async function MensagensPage({
+async function MensagensContent({
   searchParams,
 }: {
   searchParams: Promise<{ creator?: string; c?: string }>;
@@ -83,9 +84,7 @@ export default async function MensagensPage({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-6">
+    <main className="mx-auto max-w-6xl px-4 py-6">
         <div className="grid gap-6 md:grid-cols-[280px_1fr]">
           {/* Lista de Conversas */}
           <aside className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3">
@@ -145,6 +144,28 @@ export default async function MensagensPage({
           </div>
         </div>
       </main>
+  );
+}
+
+export default function MensagensPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ creator?: string; c?: string }>;
+}) {
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Suspense fallback={<div className="h-14 border-b border-zinc-800/80 bg-zinc-950" />}>
+        <Navbar />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-6xl px-4 py-12 text-sm text-zinc-400">
+            Carregando mensagens...
+          </div>
+        }
+      >
+        <MensagensContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }
