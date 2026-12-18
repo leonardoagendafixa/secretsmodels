@@ -143,7 +143,12 @@ async function PainelCriadoraContent() {
             <p className="mt-1 text-xs text-zinc-400">
               Preencha seus dados para liberar publicações e saques via Pix.
             </p>
-            <form action="/api/creator" method="POST" className="mt-4 grid gap-3 sm:grid-cols-4 items-end">
+            <form
+              action="/api/creator"
+              method="POST"
+              encType="multipart/form-data"
+              className="mt-4 grid gap-3 sm:grid-cols-3 items-end"
+            >
               <input type="hidden" name="action" value="submit_kyc" />
               <input
                 type="text"
@@ -165,6 +170,26 @@ async function PainelCriadoraContent() {
                 required
                 className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
               />
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Documento com foto</label>
+                <input
+                  type="file"
+                  name="docFront"
+                  accept="image/*"
+                  required
+                  className="w-full text-xs text-zinc-300 file:mr-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-2.5 file:py-1 file:text-xs file:text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Selfie segurando documento</label>
+                <input
+                  type="file"
+                  name="selfie"
+                  accept="image/*"
+                  required
+                  className="w-full text-xs text-zinc-300 file:mr-2 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-2.5 file:py-1 file:text-xs file:text-white"
+                />
+              </div>
               <button
                 type="submit"
                 className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400"

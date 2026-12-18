@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
+import { ProtectedMedia } from '@/components/ProtectedMedia';
 import { Compass } from 'lucide-react';
 
 async function FeedContent() {
@@ -29,12 +30,13 @@ async function FeedContent() {
     texto: string | null;
     created_at: string;
     creator_profiles: { nome: string; slug: string } | null;
+    post_media: Array<{ id: string; storage_path: string; tipo: 'image' | 'video' }>;
   }> = [];
 
   if (creatorIds.length > 0) {
     const { data } = await supabase
       .from('posts')
-      .select('id, texto, created_at, creator_profiles(nome, slug)')
+      .select('id, texto, created_at, creator_profiles(nome, slug), post_media(id, storage_path, tipo)')
       .in('creator_id', creatorIds)
       .eq('moderation_status', 'approved')
       .order('created_at', { ascending: false })
@@ -83,6 +85,14 @@ async function FeedContent() {
                     {post.texto}
                   </p>
                 )}
+                {post.post_media?.map((m) => (
+                  <ProtectedMedia
+                    key={m.id}
+                    path={m.storage_path}
+                    tipo={m.tipo}
+                    postId={post.id}
+                  />
+                ))}
               </article>
             ))}
           </div>

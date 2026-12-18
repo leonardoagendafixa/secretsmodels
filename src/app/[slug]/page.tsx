@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL, calculatePlanPriceCents } from '@/lib/format';
+import { ProtectedMedia } from '@/components/ProtectedMedia';
 import { Lock, Package, CheckCircle2, Flag } from 'lucide-react';
 
 async function CreatorProfileContent({
@@ -48,7 +49,7 @@ async function CreatorProfileContent({
 
   const { data: posts } = await supabase
     .from('posts')
-    .select('id, texto, visibilidade, preco_centavos, created_at')
+    .select('id, texto, visibilidade, preco_centavos, created_at, post_media(id, storage_path, tipo)')
     .eq('creator_id', creator.id)
     .eq('moderation_status', 'approved')
     .order('created_at', { ascending: false })
@@ -235,6 +236,17 @@ async function CreatorProfileContent({
                           {post.texto}
                         </p>
                       )}
+
+                      {!locked &&
+                        Array.isArray((post as unknown as { post_media?: Array<{ id: string; storage_path: string; tipo: 'image' | 'video' }> }).post_media) &&
+                        (post as unknown as { post_media: Array<{ id: string; storage_path: string; tipo: 'image' | 'video' }> }).post_media.map((m) => (
+                          <ProtectedMedia
+                            key={m.id}
+                            path={m.storage_path}
+                            tipo={m.tipo}
+                            postId={post.id}
+                          />
+                        ))}
 
                       {locked && (
                         <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/80 py-10 text-center backdrop-blur-md">

@@ -88,15 +88,42 @@ export async function POST(request: NextRequest) {
     const fullName = String(formData.get('fullName') ?? '').trim();
     const cpf = String(formData.get('cpf') ?? '').trim();
     const birthDate = String(formData.get('birthDate') ?? '').trim();
+    const docFront = formData.get('docFront') as File | null;
+    const selfie = formData.get('selfie') as File | null;
 
     if (fullName && cpf && birthDate) {
+      let docPath = `${user.id}/kyc/doc_front`;
+      let selfiePath = `${user.id}/kyc/selfie`;
+
+      if (docFront && docFront.size > 0) {
+        const ext = docFront.name.split('.').pop() || 'jpg';
+        docPath = `${user.id}/kyc/doc_front_${Date.now()}.${ext}`;
+        await admin.storage
+          .from('media')
+          .upload(docPath, Buffer.from(await docFront.arrayBuffer()), {
+            contentType: docFront.type,
+            upsert: true,
+          });
+      }
+
+      if (selfie && selfie.size > 0) {
+        const ext = selfie.name.split('.').pop() || 'jpg';
+        selfiePath = `${user.id}/kyc/selfie_${Date.now()}.${ext}`;
+        await admin.storage
+          .from('media')
+          .upload(selfiePath, Buffer.from(await selfie.arrayBuffer()), {
+            contentType: selfie.type,
+            upsert: true,
+          });
+      }
+
       await admin.from('kyc_documents').insert({
         creator_id: user.id,
         full_name: fullName,
         cpf,
         birth_date: birthDate,
-        document_front_path: `${user.id}/kyc/doc_front`,
-        selfie_path: `${user.id}/kyc/selfie`,
+        document_front_path: docPath,
+        selfie_path: selfiePath,
         status: 'pending',
       });
 
