@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL } from '@/lib/format';
+import { PostVisibilityControls } from '@/components/PostVisibilityControls';
 import { TrendingUp, Wallet, Clock, Users, ShieldCheck } from 'lucide-react';
 
 async function PainelCriadoraContent() {
@@ -303,28 +304,7 @@ async function PainelCriadoraContent() {
                   className="w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs text-zinc-400">Visibilidade / Bloqueio</label>
-                <select
-                  name="visibilidade"
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
-                >
-                  <option value="subscribers">Somente Assinantes</option>
-                  <option value="free">Gratuito (Público)</option>
-                  <option value="ppv">Pago Avulso (PPV)</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs text-zinc-400">Preço PPV (se avulso, R$)</label>
-                <input
-                  type="number"
-                  name="precoPpv"
-                  step="0.01"
-                  min="0"
-                  placeholder="Ex: 19.90"
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
-                />
-              </div>
+              <PostVisibilityControls />
             </div>
             <button
               type="submit"
@@ -361,23 +341,10 @@ async function PainelCriadoraContent() {
                     <form action="/api/creator" method="POST" className="flex items-center gap-2">
                       <input type="hidden" name="action" value="update_post" />
                       <input type="hidden" name="postId" value={post.id} />
-                      <select
-                        name="visibilidade"
-                        defaultValue={post.visibilidade}
-                        className="rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-white"
-                      >
-                        <option value="subscribers">Assinantes</option>
-                        <option value="free">Gratuito</option>
-                        <option value="ppv">PPV</option>
-                      </select>
-                      <input
-                        type="number"
-                        name="precoPpv"
-                        step="0.01"
-                        min="0"
-                        defaultValue={(post.preco_centavos / 100).toFixed(2)}
-                        className="w-20 rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-white"
-                        placeholder="R$"
+                      <PostVisibilityControls
+                        compact
+                        defaultVisibility={post.visibilidade as 'free' | 'subscribers' | 'ppv'}
+                        defaultPrice={(post.preco_centavos / 100).toFixed(2)}
                       />
                       <button
                         type="submit"
