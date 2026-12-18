@@ -6,7 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL, calculatePlanPriceCents } from '@/lib/format';
 import { ProtectedMedia } from '@/components/ProtectedMedia';
-import { Lock, Package, CheckCircle2, Flag } from 'lucide-react';
+import { Lock, Package, CheckCircle2, Flag, Image as ImageIcon, Video, Heart } from 'lucide-react';
 
 export const instant = false;
 
@@ -70,6 +70,26 @@ async function CreatorProfileContent({
   const preco3m = calculatePlanPriceCents(preco1m, 3, creator.desconto_3_meses_percent);
   const preco6m = calculatePlanPriceCents(preco1m, 6, creator.desconto_6_meses_percent);
 
+  const allPosts = (posts ?? []) as Array<{
+    id: string;
+    texto: string | null;
+    visibilidade: string;
+    preco_centavos: number;
+    created_at: string;
+    post_media?: Array<{ id: string; storage_path: string; tipo: 'image' | 'video' }>;
+  }>;
+
+  const totalFotos = allPosts.reduce(
+    (acc, p) => acc + (p.post_media?.filter((m) => m.tipo === 'image').length ?? 0),
+    0
+  );
+  const totalVideos = allPosts.reduce(
+    (acc, p) => acc + (p.post_media?.filter((m) => m.tipo === 'video').length ?? 0),
+    0
+  );
+  const totalBloqueados = allPosts.filter((p) => p.visibilidade !== 'free').length;
+  const totalCurtidas = 0;
+
   return (
     <main className="mx-auto max-w-4xl pb-16">
         {/* Capa */}
@@ -93,7 +113,26 @@ async function CreatorProfileContent({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-3 text-xs text-zinc-300">
+                <span className="inline-flex items-center gap-1" title="Fotos">
+                  <ImageIcon className="h-3.5 w-3.5 text-zinc-400" />
+                  {totalFotos}
+                </span>
+                <span className="inline-flex items-center gap-1" title="Vídeos">
+                  <Video className="h-3.5 w-3.5 text-zinc-400" />
+                  {totalVideos}
+                </span>
+                <span className="inline-flex items-center gap-1" title="Posts exclusivos">
+                  <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                  {totalBloqueados}
+                </span>
+                <span className="inline-flex items-center gap-1" title="Curtidas">
+                  <Heart className="h-3.5 w-3.5 text-zinc-400" />
+                  {totalCurtidas}
+                </span>
+              </div>
+
               {user && user.id !== creator.id && (
                 <Link
                   href={`/mensagens?creator=${creator.id}`}
@@ -259,9 +298,23 @@ async function CreatorProfileContent({
                         ))}
 
                       {locked && (
-                        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/80 py-10 text-center backdrop-blur-md">
-                          <Lock className="h-6 w-6 text-rose-500" />
-                          <p className="mt-2 text-xs font-medium text-zinc-300">
+                        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-zinc-800/80 bg-gradient-to-br from-zinc-900 via-zinc-950 to-rose-950/20 py-20 text-center">
+                          <Lock className="h-9 w-9 text-zinc-400" strokeWidth={1.6} />
+                          <div className="mt-3 flex items-center gap-4 text-xs text-zinc-400">
+                            <span className="inline-flex items-center gap-1">
+                              <ImageIcon className="h-3.5 w-3.5" />
+                              {totalFotos}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Video className="h-3.5 w-3.5" />
+                              {totalVideos}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Heart className="h-3.5 w-3.5" />
+                              {totalCurtidas}
+                            </span>
+                          </div>
+                          <p className="mt-3 text-xs font-medium text-zinc-300">
                             {post.visibilidade === 'ppv'
                               ? `Conteúdo avulso (${formatBRL(post.preco_centavos)})`
                               : 'Conteúdo exclusivo para assinantes'}
