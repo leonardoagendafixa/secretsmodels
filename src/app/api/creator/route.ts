@@ -135,12 +135,18 @@ export async function POST(request: NextRequest) {
     }
   } else if (action === 'update_profile') {
     const nome = String(formData.get('nome') ?? '').trim();
+    const rawSlug = String(formData.get('slug') ?? '').trim().toLowerCase();
+    const slug = rawSlug.replace(/[^a-z0-9_-]/g, '');
     const bio = String(formData.get('bio') ?? '').trim();
     const avatar = formData.get('avatar') as File | null;
     const capa = formData.get('capa') as File | null;
 
     const updates: Record<string, unknown> = { updated_at: now };
     if (nome) updates.nome = nome;
+    if (slug) {
+      updates.slug = slug;
+      await admin.from('profiles').update({ username: slug, updated_at: now }).eq('id', user.id);
+    }
     updates.bio = bio;
 
     if (avatar && avatar.size > 0) {

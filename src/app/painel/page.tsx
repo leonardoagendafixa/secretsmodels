@@ -267,7 +267,7 @@ async function PainelCriadoraContent() {
             className="mt-4 space-y-4"
           >
             <input type="hidden" name="action" value="update_profile" />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs text-zinc-400">Nome de exibição</label>
                 <input
@@ -275,6 +275,17 @@ async function PainelCriadoraContent() {
                   name="nome"
                   defaultValue={creator.nome}
                   required
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">@ do Perfil (link público)</label>
+                <input
+                  type="text"
+                  name="slug"
+                  defaultValue={creator.slug}
+                  required
+                  placeholder="seunome"
                   className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
                 />
               </div>
