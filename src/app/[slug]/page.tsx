@@ -12,10 +12,14 @@ export const instant = false;
 
 async function CreatorProfileContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ aba?: string }>;
 }) {
   const { slug } = await params;
+  const { aba } = await searchParams;
+  const activeTab = aba === 'midias' ? 'midias' : 'postagens';
   const supabase = await createClient();
 
   const { data: creator } = await supabase
@@ -89,6 +93,11 @@ async function CreatorProfileContent({
   );
   const totalBloqueados = allPosts.filter((p) => p.visibilidade !== 'free').length;
   const totalCurtidas = 0;
+  const totalMidias = totalFotos + totalVideos;
+  const visiblePosts =
+    activeTab === 'midias'
+      ? allPosts.filter((p) => (p.post_media?.length ?? 0) > 0)
+      : allPosts;
 
   return (
     <main className="mx-auto max-w-4xl pb-16">
@@ -252,14 +261,42 @@ async function CreatorProfileContent({
             </section>
           )}
 
-          {/* Posts */}
+          {/* Posts / Abas estilo Privacy */}
           <section className="mt-8">
-            <h2 className="text-base font-bold text-white">Publicações</h2>
-            {!posts || posts.length === 0 ? (
-              <p className="mt-4 text-sm text-zinc-500">Nenhuma publicação ainda.</p>
+            <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/40">
+              <Link
+                href={`/${creator.slug}?aba=postagens`}
+                className={`flex items-center justify-center gap-2 py-3.5 text-sm font-medium transition ${
+                  activeTab === 'postagens'
+                    ? 'border-b-2 border-rose-500 text-white'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <Package className="h-4 w-4" />
+                {allPosts.length} Postagens
+              </Link>
+              <Link
+                href={`/${creator.slug}?aba=midias`}
+                className={`flex items-center justify-center gap-2 py-3.5 text-sm font-medium transition ${
+                  activeTab === 'midias'
+                    ? 'border-b-2 border-rose-500 text-white'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <Video className="h-4 w-4" />
+                {totalMidias} Mídias
+              </Link>
+            </div>
+
+            {visiblePosts.length === 0 ? (
+              <p className="mt-4 text-sm text-zinc-500">
+                {activeTab === 'midias'
+                  ? 'Nenhuma mídia publicada ainda.'
+                  : 'Nenhuma publicação ainda.'}
+              </p>
             ) : (
               <div className="mt-4 space-y-4">
-                {posts.map((post) => {
+                {visiblePosts.map((post) => {
                   const locked =
                     post.visibilidade !== 'free' && !isSubscribed;
                   return (
@@ -334,8 +371,10 @@ async function CreatorProfileContent({
 
 export default function CreatorProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ aba?: string }>;
 }) {
   return (
     <div className="min-h-screen bg-zinc-950">
@@ -349,7 +388,7 @@ export default function CreatorProfilePage({
           </div>
         }
       >
-        <CreatorProfileContent params={params} />
+        <CreatorProfileContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
