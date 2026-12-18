@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/release-balances",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/expire-subscriptions",
+      "schedule": "30 3 * * *"
+    }
+  ]
+}

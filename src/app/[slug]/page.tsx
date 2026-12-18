@@ -1,0 +1,259 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+import { Navbar } from '@/components/Navbar';
+import { formatBRL, calculatePlanPriceCents } from '@/lib/format';
+import { Lock, Package, CheckCircle2, Flag } from 'lucide-react';
+
+export default async function CreatorProfilePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: creator } = await supabase
+    .from('creator_profiles')
+    .select('*')
+    .eq('slug', slug)
+    .eq('status', 'active')
+    .single();
+
+  if (!creator) {
+    notFound();
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let isSubscribed = false;
+  if (user) {
+    if (user.id === creator.id) {
+      isSubscribed = true;
+    } else {
+      const { data: sub } = await supabase
+        .from('subscriptions')
+        .select('id')
+        .eq('fan_id', user.id)
+        .eq('creator_id', creator.id)
+        .eq('status', 'active')
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
+      isSubscribed = Boolean(sub);
+    }
+  }
+
+  const { data: posts } = await supabase
+    .from('posts')
+    .select('id, texto, visibilidade, preco_centavos, created_at')
+    .eq('creator_id', creator.id)
+    .eq('moderation_status', 'approved')
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  const { data: packs } = await supabase
+    .from('packs')
+    .select('id, titulo, descricao, preco_centavos')
+    .eq('creator_id', creator.id)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false });
+
+  const preco1m = creator.preco_mensal_centavos;
+  const preco3m = calculatePlanPriceCents(preco1m, 3, creator.desconto_3_meses_percent);
+  const preco6m = calculatePlanPriceCents(preco1m, 6, creator.desconto_6_meses_percent);
+
+  return (
+    <div className="min-h-screen bg-zinc-950">
+      <Navbar />
+
+      <main className="mx-auto max-w-4xl pb-16">
+        {/* Capa */}
+        <div className="h-44 sm:h-56 bg-gradient-to-br from-rose-950/70 via-zinc-900 to-zinc-950 border-b border-zinc-800" />
+
+        {/* Cabeçalho do Perfil */}
+        <div className="px-4 sm:px-6">
+          <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-zinc-950 bg-zinc-800 text-2xl font-bold text-rose-400 shadow-xl">
+                {creator.nome.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="pb-1">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-2xl font-bold text-white">{creator.nome}</h1>
+                  {creator.kyc_status === 'approved' && (
+                    <CheckCircle2 className="h-5 w-5 text-rose-500" />
+                  )}
+                </div>
+                <p className="text-sm text-zinc-400">@{creator.slug}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {user && user.id !== creator.id && (
+                <Link
+                  href={`/mensagens?creator=${creator.id}`}
+                  className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition"
+                >
+                  Enviar mensagem
+                </Link>
+              )}
+              <Link
+                href={`/suporte?denuncia=profile:${creator.id}`}
+                className="rounded-xl border border-zinc-800 p-2 text-zinc-500 hover:text-rose-400 transition"
+                title="Denunciar perfil"
+              >
+                <Flag className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          {creator.bio && (
+            <p className="mt-4 text-sm text-zinc-300 leading-relaxed">{creator.bio}</p>
+          )}
+
+          {/* Planos de Assinatura */}
+          {!isSubscribed && (
+            <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+                Assinar {creator.nome}
+              </h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <form action="/api/checkout" method="POST">
+                  <input type="hidden" name="tipo" value="subscription" />
+                  <input type="hidden" name="creatorId" value={creator.id} />
+                  <input type="hidden" name="plano" value="1_month" />
+                  <button
+                    type="submit"
+                    className="flex w-full flex-col items-start rounded-xl border border-rose-500/40 bg-rose-600/15 p-4 text-left hover:bg-rose-600/25 transition"
+                  >
+                    <span className="text-xs font-medium text-rose-300">Mensal</span>
+                    <span className="mt-1 text-lg font-bold text-white">
+                      {formatBRL(preco1m)}
+                    </span>
+                  </button>
+                </form>
+
+                <form action="/api/checkout" method="POST">
+                  <input type="hidden" name="tipo" value="subscription" />
+                  <input type="hidden" name="creatorId" value={creator.id} />
+                  <input type="hidden" name="plano" value="3_months" />
+                  <button
+                    type="submit"
+                    className="flex w-full flex-col items-start rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-left hover:border-rose-500/40 transition"
+                  >
+                    <span className="text-xs font-medium text-zinc-400">
+                      3 Meses ({creator.desconto_3_meses_percent}% OFF)
+                    </span>
+                    <span className="mt-1 text-lg font-bold text-white">
+                      {formatBRL(preco3m)}
+                    </span>
+                  </button>
+                </form>
+
+                <form action="/api/checkout" method="POST">
+                  <input type="hidden" name="tipo" value="subscription" />
+                  <input type="hidden" name="creatorId" value={creator.id} />
+                  <input type="hidden" name="plano" value="6_months" />
+                  <button
+                    type="submit"
+                    className="flex w-full flex-col items-start rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-left hover:border-rose-500/40 transition"
+                  >
+                    <span className="text-xs font-medium text-zinc-400">
+                      6 Meses ({creator.desconto_6_meses_percent}% OFF)
+                    </span>
+                    <span className="mt-1 text-lg font-bold text-white">
+                      {formatBRL(preco6m)}
+                    </span>
+                  </button>
+                </form>
+              </div>
+            </section>
+          )}
+
+          {/* Packs Avulsos */}
+          {packs && packs.length > 0 && (
+            <section className="mt-8">
+              <h2 className="flex items-center gap-2 text-base font-bold text-white">
+                <Package className="h-4 w-4 text-rose-500" />
+                Packs Exclusivos
+              </h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {packs.map((pack) => (
+                  <div
+                    key={pack.id}
+                    className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4"
+                  >
+                    <div>
+                      <h3 className="font-semibold text-white">{pack.titulo}</h3>
+                      {pack.descricao && (
+                        <p className="mt-1 text-xs text-zinc-400 line-clamp-2">
+                          {pack.descricao}
+                        </p>
+                      )}
+                    </div>
+                    <form action="/api/checkout" method="POST">
+                      <input type="hidden" name="tipo" value="pack" />
+                      <input type="hidden" name="creatorId" value={creator.id} />
+                      <input type="hidden" name="referenceId" value={pack.id} />
+                      <button
+                        type="submit"
+                        className="shrink-0 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 transition"
+                      >
+                        {formatBRL(pack.preco_centavos)}
+                      </button>
+                    </form>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Posts */}
+          <section className="mt-8">
+            <h2 className="text-base font-bold text-white">Publicações</h2>
+            {!posts || posts.length === 0 ? (
+              <p className="mt-4 text-sm text-zinc-500">Nenhuma publicação ainda.</p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {posts.map((post) => {
+                  const locked =
+                    post.visibilidade !== 'free' && !isSubscribed;
+                  return (
+                    <article
+                      key={post.id}
+                      className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5"
+                    >
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
+                        <span>
+                          {new Date(post.created_at).toLocaleDateString('pt-BR')}
+                        </span>
+                        <span className="uppercase">{post.visibilidade}</span>
+                      </div>
+
+                      {post.texto && (
+                        <p className="mt-3 text-sm text-zinc-200 whitespace-pre-line">
+                          {post.texto}
+                        </p>
+                      )}
+
+                      {locked && (
+                        <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/80 py-10 text-center backdrop-blur-md">
+                          <Lock className="h-6 w-6 text-rose-500" />
+                          <p className="mt-2 text-xs font-medium text-zinc-300">
+                            Conteúdo exclusivo para assinantes
+                          </p>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
