@@ -99,17 +99,42 @@ async function CreatorProfileContent({
       ? allPosts.filter((p) => (p.post_media?.length ?? 0) > 0)
       : allPosts;
 
+  const { data: capaSigned } = creator.capa_path
+    ? await admin.storage.from('previews').createSignedUrl(creator.capa_path, 3600)
+    : { data: null };
+  const { data: avatarSigned } = creator.avatar_path
+    ? await admin.storage.from('previews').createSignedUrl(creator.avatar_path, 3600)
+    : { data: null };
+
   return (
     <main className="mx-auto max-w-4xl pb-16">
         {/* Capa */}
-        <div className="h-44 sm:h-56 bg-gradient-to-br from-rose-950/70 via-zinc-900 to-zinc-950 border-b border-zinc-800" />
+        <div className="relative h-44 sm:h-56 overflow-hidden bg-gradient-to-br from-rose-950/70 via-zinc-900 to-zinc-950 border-b border-zinc-800">
+          {capaSigned?.signedUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={capaSigned.signedUrl}
+              alt={`Banner de ${creator.nome}`}
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
 
         {/* Cabeçalho do Perfil */}
         <div className="px-4 sm:px-6">
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-end gap-4">
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-zinc-950 bg-zinc-800 text-2xl font-bold text-rose-400 shadow-xl">
-                {creator.nome.slice(0, 2).toUpperCase()}
+              <div className="relative z-10 flex h-24 w-24 overflow-hidden items-center justify-center rounded-2xl border-4 border-zinc-950 bg-zinc-800 text-2xl font-bold text-rose-400 shadow-xl">
+                {avatarSigned?.signedUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarSigned.signedUrl}
+                    alt={creator.nome}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  creator.nome.slice(0, 2).toUpperCase()
+                )}
               </div>
               <div className="pb-1">
                 <div className="flex items-center gap-2">
