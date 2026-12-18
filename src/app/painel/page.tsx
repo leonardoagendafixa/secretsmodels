@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL } from '@/lib/format';
@@ -82,12 +83,20 @@ async function PainelCriadoraContent() {
               </span>
             </p>
           </div>
-          {creator.codigo_afiliado && (
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs text-zinc-300">
-              Código de afiliado:{' '}
-              <strong className="text-rose-400">{creator.codigo_afiliado}</strong>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/${creator.slug}`}
+              className="rounded-xl border border-rose-500/40 bg-rose-600/15 px-4 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-600/25 transition"
+            >
+              Ver meu perfil público (/{creator.slug})
+            </Link>
+            {creator.codigo_afiliado && (
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs text-zinc-300">
+                Código de afiliado:{' '}
+                <strong className="text-rose-400">{creator.codigo_afiliado}</strong>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Métricas */}
