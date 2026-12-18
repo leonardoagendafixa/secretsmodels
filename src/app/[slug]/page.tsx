@@ -7,6 +7,8 @@ import { formatBRL, calculatePlanPriceCents } from '@/lib/format';
 import { ProtectedMedia } from '@/components/ProtectedMedia';
 import { Lock, Package, CheckCircle2, Flag } from 'lucide-react';
 
+export const instant = false;
+
 async function CreatorProfileContent({
   params,
 }: {
@@ -228,7 +230,13 @@ async function CreatorProfileContent({
                         <span>
                           {new Date(post.created_at).toLocaleDateString('pt-BR')}
                         </span>
-                        <span className="uppercase">{post.visibilidade}</span>
+                        <span className="uppercase">
+                          {post.visibilidade === 'free'
+                            ? 'Gratuito'
+                            : post.visibilidade === 'subscribers'
+                            ? 'Assinantes'
+                            : `PPV (${formatBRL(post.preco_centavos)})`}
+                        </span>
                       </div>
 
                       {post.texto && (

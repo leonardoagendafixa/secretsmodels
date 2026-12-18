@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -190,5 +191,8 @@ export async function POST(request: NextRequest) {
     await admin.from('posts').delete().eq('id', postId).eq('creator_id', user.id);
   }
 
+  revalidatePath('/painel');
+  revalidatePath('/[slug]', 'page');
+  revalidatePath('/feed');
   return NextResponse.redirect(new URL('/painel?sucesso=1', request.url), 303);
 }
