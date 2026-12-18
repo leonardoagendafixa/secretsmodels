@@ -63,15 +63,22 @@ async function PainelCriadoraContent() {
     .eq('status', 'active')
     .gt('expires_at', now.toISOString());
 
+  const kycLabels: Record<string, string> = {
+    not_submitted: 'Não enviado',
+    pending: 'Em análise',
+    approved: 'Aprovado',
+    rejected: 'Recusado',
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-white">Meu Painel</h1>
             <p className="text-sm text-zinc-400">
-              Olá, {creator.nome} • KYC:{' '}
-              <span className="font-semibold text-rose-400 uppercase">
-                {creator.kyc_status}
+              Olá, {creator.nome} • Verificação (KYC):{' '}
+              <span className="font-semibold text-rose-400">
+                {kycLabels[creator.kyc_status] ?? creator.kyc_status}
               </span>
             </p>
           </div>
