@@ -72,6 +72,13 @@ async function PainelCriadoraContent() {
     .order('created_at', { ascending: false })
     .limit(30);
 
+  const { data: activeLive } = await supabase
+    .from('lives')
+    .select('id, titulo, visibilidade, preco_centavos')
+    .eq('creator_id', user.id)
+    .eq('status', 'live')
+    .maybeSingle();
+
   const kycLabels: Record<string, string> = {
     not_submitted: 'Não enviado',
     pending: 'Em análise',
@@ -145,6 +152,64 @@ async function PainelCriadoraContent() {
               Publicar Post
             </button>
           </form>
+        </section>
+
+        {/* Transmissão ao Vivo (Live) */}
+        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h2 className="text-base font-bold text-white">Transmissão ao Vivo (Live)</h2>
+          {activeLive ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-600/10 p-4">
+              <div>
+                <p className="text-sm font-bold text-white">
+                  🔴 AO VIVO: {activeLive.titulo}
+                </p>
+                <p className="text-xs text-zinc-400">
+                  Modo: {activeLive.visibilidade === 'free' ? 'Pública' : activeLive.visibilidade === 'subscribers' ? 'Assinantes' : `Privada (${formatBRL(activeLive.preco_centavos)})`}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Link
+                  href={`/live/${activeLive.id}`}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500"
+                >
+                  Abrir Sala da Live
+                </Link>
+                <form action="/api/lives" method="POST">
+                  <input type="hidden" name="action" value="end" />
+                  <input type="hidden" name="liveId" value={activeLive.id} />
+                  <button
+                    type="submit"
+                    className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+                  >
+                    Encerrar Live
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            <form action="/api/lives" method="POST" className="mt-4 space-y-4">
+              <input type="hidden" name="action" value="start" />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs text-zinc-400">Título da Live</label>
+                  <input
+                    type="text"
+                    name="titulo"
+                    required
+                    placeholder="Ex: Bate-papo ao vivo"
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <PostVisibilityControls />
+              </div>
+              <button
+                type="submit"
+                className="rounded-xl bg-rose-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-rose-500 transition"
+              >
+                Iniciar Live Agora
+              </button>
+            </form>
+          )}
         </section>
 
         {/* Métricas */}

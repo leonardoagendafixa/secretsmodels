@@ -155,6 +155,13 @@ export async function confirmOrderIdempotent(
         .update({ status: 'paid', updated_at: now.toISOString() })
         .eq('id', order.reference_id);
     }
+  } else if (order.tipo === 'live') {
+    await admin.from('purchases').insert({
+      fan_id: order.comprador_id,
+      order_id: order.id,
+      item_type: 'live',
+      live_id: order.reference_id,
+    });
   } else if (order.tipo === 'tip') {
     await admin.from('tips').insert({
       fan_id: order.comprador_id,

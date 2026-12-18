@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const tipo = body.tipo as 'subscription' | 'pack' | 'tip' | 'message_media' | 'custom';
+  const tipo = body.tipo as 'subscription' | 'pack' | 'tip' | 'message_media' | 'custom' | 'live';
   const creatorId = body.creatorId;
   const referenceId = body.referenceId || null;
 
@@ -100,6 +100,17 @@ export async function POST(request: NextRequest) {
     }
     amountCents = req.preco_centavos;
     description = 'Conteúdo personalizado';
+  } else if (tipo === 'live' && referenceId) {
+    const { data: live } = await admin
+      .from('lives')
+      .select('titulo, preco_centavos')
+      .eq('id', referenceId)
+      .single();
+    if (!live || live.preco_centavos <= 0) {
+      return NextResponse.json({ error: 'Live paga não encontrada.' }, { status: 404 });
+    }
+    amountCents = live.preco_centavos;
+    description = `Live Privada: ${live.titulo}`;
   }
 
   if (amountCents <= 0) {

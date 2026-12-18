@@ -106,6 +106,13 @@ async function CreatorProfileContent({
     ? await admin.storage.from('previews').createSignedUrl(creator.avatar_path, 3600)
     : { data: null };
 
+  const { data: activeLive } = await admin
+    .from('lives')
+    .select('id, titulo, visibilidade, preco_centavos')
+    .eq('creator_id', creator.id)
+    .eq('status', 'live')
+    .maybeSingle();
+
   return (
     <main className="mx-auto max-w-4xl pb-16">
         {/* Capa */}
@@ -187,6 +194,32 @@ async function CreatorProfileContent({
 
           {creator.bio && (
             <p className="mt-4 text-sm text-zinc-300 leading-relaxed">{creator.bio}</p>
+          )}
+
+          {activeLive && (
+            <Link
+              href={`/live/${activeLive.id}`}
+              className="mt-6 flex items-center justify-between rounded-2xl border border-rose-500/50 bg-gradient-to-r from-rose-600/25 to-pink-600/15 p-4 transition hover:from-rose-600/35"
+            >
+              <div className="flex items-center gap-3">
+                <span className="rounded-full bg-rose-600 px-3 py-1 text-xs font-bold text-white animate-pulse">
+                  AO VIVO
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-white">{activeLive.titulo}</p>
+                  <p className="text-xs text-rose-200">
+                    {activeLive.visibilidade === 'free'
+                      ? 'Transmissão aberta para todos'
+                      : activeLive.visibilidade === 'subscribers'
+                      ? 'Exclusiva para assinantes'
+                      : `Live privada • ${formatBRL(activeLive.preco_centavos)}`}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white">
+                Assistir →
+              </span>
+            </Link>
           )}
 
           {/* Planos de Assinatura */}
