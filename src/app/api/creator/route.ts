@@ -132,7 +132,42 @@ export async function POST(request: NextRequest) {
         .update({ kyc_status: 'pending', updated_at: now })
         .eq('id', user.id);
     }
+  } else if (action === 'update_profile') {
+    const nome = String(formData.get('nome') ?? '').trim();
+    const bio = String(formData.get('bio') ?? '').trim();
+    const avatar = formData.get('avatar') as File | null;
+    const capa = formData.get('capa') as File | null;
+
+    const updates: Record<string, unknown> = { updated_at: now };
+    if (nome) updates.nome = nome;
+    updates.bio = bio;
+
+    if (avatar && avatar.size > 0) {
+      const ext = avatar.name.split('.').pop() || 'jpg';
+      const path = `${user.id}/avatar_${Date.now()}.${ext}`;
+      const { error: avErr } = await admin.storage
+        .from('previews')
+        .upload(path, Buffer.from(await avatar.arrayBuffer()), {
+          contentType: avatar.type,
+          upsert: true,
+        });
+      if (!avErr) updates.avatar_path = path;
+    }
+
+    if (capa && capa.size > 0) {
+      const ext = capa.name.split('.').pop() || 'jpg';
+      const path = `${user.id}/capa_${Date.now()}.${ext}`;
+      const { error: cpErr } = await admin.storage
+        .from('previews')
+        .upload(path, Buffer.from(await capa.arrayBuffer()), {
+          contentType: capa.type,
+          upsert: true,
+        });
+      if (!cpErr) updates.capa_path = path;
+    }
+
+    await admin.from('creator_profiles').update(updates).eq('id', user.id);
   }
 
-  return NextResponse.redirect(new URL('/painel', request.url), 303);
+  return NextResponse.redirect(new URL('/painel?sucesso=1', request.url), 303);
 }

@@ -209,6 +209,67 @@ async function PainelCriadoraContent() {
           </section>
         )}
 
+        {/* Editar Perfil (Nome, Bio, Avatar e Capa/Banner) */}
+        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+          <h2 className="text-base font-bold text-white">Editar Perfil, Avatar e Banner (Capa)</h2>
+          <form
+            action="/api/creator"
+            method="POST"
+            encType="multipart/form-data"
+            className="mt-4 space-y-4"
+          >
+            <input type="hidden" name="action" value="update_profile" />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Nome de exibição</label>
+                <input
+                  type="text"
+                  name="nome"
+                  defaultValue={creator.nome}
+                  required
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Bio</label>
+                <input
+                  type="text"
+                  name="bio"
+                  defaultValue={creator.bio ?? ''}
+                  placeholder="Fale sobre você..."
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white"
+                />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Foto de Perfil (Avatar)</label>
+                <input
+                  type="file"
+                  name="avatar"
+                  accept="image/*"
+                  className="w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Banner do Topo (Capa)</label>
+                <input
+                  type="file"
+                  name="capa"
+                  accept="image/*"
+                  className="w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-xs file:text-white"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-zinc-800 px-5 py-2 text-xs font-semibold text-white hover:bg-zinc-700"
+            >
+              Salvar Perfil
+            </button>
+          </form>
+        </section>
+
         {/* Publicar Conteúdo (Imagem/Vídeo + Bloqueio) */}
         <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
           <h2 className="text-base font-bold text-white">Publicar Conteúdo (Fotos / Vídeos)</h2>
