@@ -14,6 +14,7 @@ export default function CadastroPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [affiliateCode, setAffiliateCode] = useState('');
   const [isAdult, setIsAdult] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -54,6 +55,13 @@ export default function CadastroPage() {
     }
 
     if (data.session) {
+      if (role === 'creator' && affiliateCode.trim()) {
+        await fetch('/api/referrals', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: affiliateCode.trim() }),
+        }).catch(() => {});
+      }
       window.location.href = role === 'creator' ? '/painel' : '/explorar';
     } else {
       window.location.href = '/login';
@@ -203,6 +211,21 @@ export default function CadastroPage() {
               </button>
             </div>
           </div>
+
+          {role === 'creator' && (
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                Código de afiliado (opcional)
+              </label>
+              <input
+                type="text"
+                value={affiliateCode}
+                onChange={(e) => setAffiliateCode(e.target.value.toUpperCase())}
+                placeholder="Ex: A1B2C3D4"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:border-rose-500 focus:outline-none"
+              />
+            </div>
+          )}
 
           <div className="space-y-2.5 pt-2">
             <label className="flex items-start gap-2.5 text-xs text-zinc-400 cursor-pointer">
