@@ -152,6 +152,29 @@ export default async function HomePage() {
           </div>
         </div>
 
+        {/* Categorias */}
+        <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {[
+              { label: 'Todos', href: '/explorar' },
+              { label: 'Fitness', href: '/explorar?q=fitness' },
+              { label: 'VIP & Exclusivos', href: '/explorar?q=vip' },
+              { label: 'Ensaios', href: '/explorar?q=ensaio' },
+              { label: 'Lives Privadas', href: '/explorar?q=live' },
+              { label: 'Até R$ 30/mês', href: '/explorar?max=30' },
+              { label: 'Até R$ 50/mês', href: '/explorar?max=50' },
+            ].map((cat) => (
+              <Link
+                key={cat.label}
+                href={cat.href}
+                className="rounded-full border border-white/10 bg-zinc-900/70 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-rose-500/50 hover:bg-rose-600/15 hover:text-white"
+              >
+                {cat.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Seções de Descoberta (Destaque, Mais Vistos, Mais Avaliados, Novos) */}
         {sections.map((section) => (
           <section
