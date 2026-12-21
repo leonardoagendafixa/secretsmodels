@@ -54,7 +54,7 @@ export async function Navbar() {
                 <MessageCircle className="h-4 w-4" />
                 <span className="hidden sm:inline">Mensagens</span>
               </Link>
-              {role !== 'creator' && (
+              {role === 'fan' && (
                 <Link
                   href="/assinaturas"
                   className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-zinc-300 hover:bg-zinc-900 hover:text-white transition"
