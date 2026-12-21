@@ -38,6 +38,20 @@ export default function CadastroPage() {
     }
 
     setLoading(true);
+    const emailCheck = await fetch('/api/auth/validate-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+      .then((r) => r.json())
+      .catch(() => ({ valid: true }));
+
+    if (!emailCheck.valid) {
+      setError(emailCheck.error || 'E-mail inválido ou inexistente.');
+      setLoading(false);
+      return;
+    }
+
     const supabase = createClient();
 
     const { data, error: signUpError } = await supabase.auth.signUp({

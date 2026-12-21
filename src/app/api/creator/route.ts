@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isValidCPF } from '@/lib/validators';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -91,6 +92,10 @@ export async function POST(request: NextRequest) {
     const birthDate = String(formData.get('birthDate') ?? '').trim();
     const docFront = formData.get('docFront') as File | null;
     const selfie = formData.get('selfie') as File | null;
+
+    if (!isValidCPF(cpf)) {
+      return NextResponse.redirect(new URL('/painel?erro=cpf_invalido', request.url), 303);
+    }
 
     if (fullName && cpf && birthDate) {
       let docPath = `${user.id}/kyc/doc_front`;
