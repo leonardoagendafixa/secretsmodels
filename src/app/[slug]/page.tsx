@@ -73,6 +73,7 @@ async function CreatorProfileContent({
   const preco1m = creator.preco_mensal_centavos;
   const preco3m = calculatePlanPriceCents(preco1m, 3, creator.desconto_3_meses_percent);
   const preco6m = calculatePlanPriceCents(preco1m, 6, creator.desconto_6_meses_percent);
+  const isSimulated = Boolean(creator.codigo_afiliado?.startsWith('SIM_'));
 
   const allPosts = (posts ?? []) as Array<{
     id: string;
@@ -223,7 +224,13 @@ async function CreatorProfileContent({
           )}
 
           {/* Planos de Assinatura */}
-          {!isSubscribed && (
+          {isSimulated ? (
+            <section className="mt-8 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-center">
+              <p className="text-sm font-semibold text-amber-300">
+                Perfil simulado para demonstração — assinaturas e conteúdos desativados.
+              </p>
+            </section>
+          ) : !isSubscribed && (
             <section className="mt-8 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
                 Assinar {creator.nome}
