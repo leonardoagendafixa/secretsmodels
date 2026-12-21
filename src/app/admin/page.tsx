@@ -435,6 +435,15 @@ export default async function AdminPage() {
                       </button>
                     </form>
                   )}
+                  {u.id !== user.id && (
+                    <form action="/api/admin" method="POST">
+                      <input type="hidden" name="action" value="delete_user" />
+                      <input type="hidden" name="userId" value={u.id} />
+                      <button className="rounded-lg bg-red-600/25 px-2.5 py-1 text-red-300 hover:bg-red-600/40">
+                        Excluir
+                      </button>
+                    </form>
+                  )}
                 </div>
               </div>
             ))}

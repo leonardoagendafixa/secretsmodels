@@ -145,6 +145,11 @@ export async function POST(request: NextRequest) {
     const status = String(formData.get('status') ?? 'active') as 'active' | 'suspended' | 'banned';
     await admin.from('profiles').update({ status, updated_at: now }).eq('id', userId);
     await admin.from('creator_profiles').update({ status, updated_at: now }).eq('id', userId);
+  } else if (action === 'delete_user') {
+    const userId = String(formData.get('userId') ?? '');
+    if (userId && userId !== adminUser.id) {
+      await admin.auth.admin.deleteUser(userId);
+    }
   } else if (action === 'toggle_verified') {
     const userId = String(formData.get('userId') ?? '');
     const verify = formData.get('verify') === 'true';
