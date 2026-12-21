@@ -6,7 +6,7 @@ import type {
   VerifyPaymentResult,
 } from './provider';
 
-const INFINITEPAY_API_BASE = 'https://api.infinitepay.io/invoices/public/checkout';
+const INFINITEPAY_API_BASE = 'https://api.checkout.infinitepay.io';
 
 export class InfinitePayProvider implements PaymentProvider {
   private handle: string;
