@@ -1,12 +1,17 @@
 import Link from 'next/link';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { formatBRL } from '@/lib/format';
 import {
   ArrowRight,
+  CheckCircle2,
   CreditCard,
   Flame,
   Lock,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+
+export const instant = false;
 
 const MARQUEE_ITEMS = [
   'CONTEÚDO EXCLUSIVO +18',
@@ -17,7 +22,36 @@ const MARQUEE_ITEMS = [
   'VERIFICAÇÃO KYC',
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const admin = createAdminClient();
+  const { data: creators } = await admin
+    .from('creator_profiles')
+    .select('id, slug, nome, bio, avatar_path, capa_path, preco_mensal_centavos, kyc_status')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(12);
+
+  const creatorsWithMedia = await Promise.all(
+    (creators ?? []).map(async (c) => {
+      const [{ data: capa }, { data: avatar }] = await Promise.all([
+        c.capa_path
+          ? admin.storage.from('previews').createSignedUrl(c.capa_path, 3600)
+          : Promise.resolve({ data: null }),
+        c.avatar_path
+          ? admin.storage.from('previews').createSignedUrl(c.avatar_path, 3600)
+          : Promise.resolve({ data: null }),
+      ]);
+      return {
+        ...c,
+        capaUrl: capa?.signedUrl ?? null,
+        avatarUrl: avatar?.signedUrl ?? null,
+      };
+    })
+  );
+
+  const destaques = creatorsWithMedia.slice(0, 6);
+  const novos = creatorsWithMedia.slice(6, 12);
+
   return (
     <div className="relative flex min-h-screen flex-col bg-[#060508] text-white">
       {/* Ambient luxury background glows */}
@@ -114,6 +148,58 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Criadores em Destaque */}
+        {destaques.length > 0 && (
+          <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white sm:text-2xl">
+                Criadores em Destaque
+              </h2>
+              <Link href="/explorar" className="text-xs font-semibold text-rose-400 hover:underline">
+                Ver todos →
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {destaques.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/${c.slug}`}
+                  className="group overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 transition hover:border-rose-500/50"
+                >
+                  <div className="relative h-32 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 overflow-hidden">
+                    {c.capaUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.capaUrl} alt={c.nome} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                    )}
+                  </div>
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-11 w-11 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-zinc-800 bg-zinc-800 text-xs font-bold text-rose-400">
+                        {c.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={c.avatarUrl} alt={c.nome} className="h-full w-full object-cover" />
+                        ) : (
+                          c.nome.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-sm font-bold text-white group-hover:text-rose-400">{c.nome}</span>
+                          {c.kyc_status === 'approved' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-rose-500" />}
+                        </div>
+                        <p className="text-xs text-zinc-500">@{c.slug}</p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-rose-600/15 px-3 py-1 text-xs font-semibold text-rose-300">
+                      {formatBRL(c.preco_mensal_centavos)}/mês
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Creator CTA Banner */}
         <section className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
           <div className="relative overflow-hidden rounded-3xl border border-rose-500/30 bg-gradient-to-r from-rose-950/70 via-zinc-900/90 to-fuchsia-950/60 p-8 sm:p-12">
@@ -141,6 +227,58 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Novos na Plataforma */}
+        {novos.length > 0 && (
+          <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white sm:text-2xl">
+                Novos na Plataforma
+              </h2>
+              <Link href="/explorar" className="text-xs font-semibold text-rose-400 hover:underline">
+                Explorar →
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {novos.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/${c.slug}`}
+                  className="group overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 transition hover:border-rose-500/50"
+                >
+                  <div className="relative h-32 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 overflow-hidden">
+                    {c.capaUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.capaUrl} alt={c.nome} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                    )}
+                  </div>
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-11 w-11 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-zinc-800 bg-zinc-800 text-xs font-bold text-rose-400">
+                        {c.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={c.avatarUrl} alt={c.nome} className="h-full w-full object-cover" />
+                        ) : (
+                          c.nome.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-sm font-bold text-white group-hover:text-rose-400">{c.nome}</span>
+                          {c.kyc_status === 'approved' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-rose-500" />}
+                        </div>
+                        <p className="text-xs text-zinc-500">@{c.slug}</p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-rose-600/15 px-3 py-1 text-xs font-semibold text-rose-300">
+                      {formatBRL(c.preco_mensal_centavos)}/mês
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Diferenciais */}
         <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
