@@ -11,7 +11,17 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.redirect(new URL('/login', request.url), 303);
+    const referer = request.headers.get('referer');
+    const loginUrl = new URL('/login', request.url);
+    if (referer) {
+      try {
+        const refPath = new URL(referer).pathname;
+        if (refPath && refPath !== '/login') {
+          loginUrl.searchParams.set('redirect', refPath);
+        }
+      } catch {}
+    }
+    return NextResponse.redirect(loginUrl, 303);
   }
 
   const contentType = request.headers.get('content-type') || '';

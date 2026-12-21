@@ -32,6 +32,11 @@ export default function LoginPage() {
     }
 
     if (data.user) {
+      const redirectTo = new URLSearchParams(window.location.search).get('redirect');
+      if (redirectTo && redirectTo.startsWith('/')) {
+        window.location.href = redirectTo;
+        return;
+      }
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')

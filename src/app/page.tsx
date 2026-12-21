@@ -132,7 +132,7 @@ export default function HomePage() {
                 </p>
               </div>
               <Link
-                href="/cadastro"
+                href="/cadastro?tipo=criador"
                 className="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-rose-600 px-8 py-4 text-sm font-bold text-white shadow-xl shadow-rose-600/30 transition hover:-translate-y-0.5 hover:bg-rose-500 active:scale-[0.98]"
               >
                 Quero ser Criador(a)

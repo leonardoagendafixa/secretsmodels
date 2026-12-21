@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -9,6 +9,13 @@ import { Lock, Mail, User, Sparkles, Heart, Eye, EyeOff } from 'lucide-react';
 export default function CadastroPage() {
   const router = useRouter();
   const [role, setRole] = useState<'fan' | 'creator'>('fan');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tipo') === 'criador') {
+      setRole('creator');
+    }
+  }, []);
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -147,8 +154,12 @@ export default function CadastroPage() {
               <input
                 type="text"
                 required
+                minLength={3}
+                maxLength={30}
+                pattern="[a-zA-Z0-9_-]+"
+                title="Use apenas letras, números, - ou _"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
                 placeholder="seunome"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pl-10 pr-4 text-sm text-zinc-100 placeholder-zinc-600 focus:border-rose-500 focus:outline-none"
               />
