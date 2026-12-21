@@ -63,7 +63,7 @@ export async function Navbar() {
                   <span className="hidden sm:inline">Assinaturas</span>
                 </Link>
               )}
-              {(role === 'creator' || role === 'admin') && (
+              {role === 'creator' && (
                 <Link
                   href="/painel"
                   className="flex items-center gap-1.5 rounded-lg bg-rose-600/15 px-2.5 py-1.5 text-rose-300 hover:bg-rose-600/25 transition"
