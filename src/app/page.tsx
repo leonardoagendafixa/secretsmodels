@@ -29,7 +29,7 @@ export default async function HomePage() {
     .select('id, slug, nome, bio, avatar_path, capa_path, preco_mensal_centavos, kyc_status')
     .eq('status', 'active')
     .order('created_at', { ascending: false })
-    .limit(12);
+    .limit(20);
 
   const creatorsWithMedia = await Promise.all(
     (creators ?? []).map(async (c) => {
@@ -49,8 +49,12 @@ export default async function HomePage() {
     })
   );
 
-  const destaques = creatorsWithMedia.slice(0, 6);
-  const novos = creatorsWithMedia.slice(6, 12);
+  const sections = [
+    { title: 'Criadores em Destaque', items: creatorsWithMedia.slice(0, 5) },
+    { title: 'Mais Vistos da Semana', items: creatorsWithMedia.slice(5, 10) },
+    { title: 'Mais Avaliados', items: creatorsWithMedia.slice(10, 15) },
+    { title: 'Novos na Plataforma', items: creatorsWithMedia.slice(15, 20) },
+  ].filter((s) => s.items.length > 0);
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#060508] text-white">
@@ -148,33 +152,36 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Criadores em Destaque */}
-        {destaques.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
+        {/* Seções de Descoberta (Destaque, Mais Vistos, Mais Avaliados, Novos) */}
+        {sections.map((section) => (
+          <section
+            key={section.title}
+            className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10 2xl:max-w-[1520px]"
+          >
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-white sm:text-2xl">
-                Criadores em Destaque
+                {section.title}
               </h2>
               <Link href="/explorar" className="text-xs font-semibold text-rose-400 hover:underline">
                 Ver todos →
               </Link>
             </div>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {destaques.map((c) => (
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {section.items.map((c) => (
                 <Link
                   key={c.id}
                   href={`/${c.slug}`}
                   className="group overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 transition hover:border-rose-500/50"
                 >
-                  <div className="relative h-32 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 overflow-hidden">
+                  <div className="relative h-28 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 overflow-hidden">
                     {c.capaUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={c.capaUrl} alt={c.nome} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                     )}
                   </div>
-                  <div className="p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-11 w-11 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-zinc-800 bg-zinc-800 text-xs font-bold text-rose-400">
+                  <div className="p-3.5 space-y-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex h-10 w-10 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-zinc-800 bg-zinc-800 text-xs font-bold text-rose-400">
                         {c.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={c.avatarUrl} alt={c.nome} className="h-full w-full object-cover" />
@@ -183,14 +190,14 @@ export default async function HomePage() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                           <span className="truncate text-sm font-bold text-white group-hover:text-rose-400">{c.nome}</span>
                           {c.kyc_status === 'approved' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-rose-500" />}
                         </div>
-                        <p className="text-xs text-zinc-500">@{c.slug}</p>
+                        <p className="truncate text-xs text-zinc-500">@{c.slug}</p>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-full bg-rose-600/15 px-3 py-1 text-xs font-semibold text-rose-300">
+                    <span className="inline-block rounded-full bg-rose-600/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
                       {formatBRL(c.preco_mensal_centavos)}/mês
                     </span>
                   </div>
@@ -198,7 +205,7 @@ export default async function HomePage() {
               ))}
             </div>
           </section>
-        )}
+        ))}
 
         {/* Creator CTA Banner */}
         <section className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
@@ -227,58 +234,6 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-
-        {/* Novos na Plataforma */}
-        {novos.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white sm:text-2xl">
-                Novos na Plataforma
-              </h2>
-              <Link href="/explorar" className="text-xs font-semibold text-rose-400 hover:underline">
-                Explorar →
-              </Link>
-            </div>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {novos.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/${c.slug}`}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 transition hover:border-rose-500/50"
-                >
-                  <div className="relative h-32 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 overflow-hidden">
-                    {c.capaUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.capaUrl} alt={c.nome} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                    )}
-                  </div>
-                  <div className="p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-11 w-11 shrink-0 overflow-hidden items-center justify-center rounded-xl border border-zinc-800 bg-zinc-800 text-xs font-bold text-rose-400">
-                        {c.avatarUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={c.avatarUrl} alt={c.nome} className="h-full w-full object-cover" />
-                        ) : (
-                          c.nome.slice(0, 2).toUpperCase()
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate text-sm font-bold text-white group-hover:text-rose-400">{c.nome}</span>
-                          {c.kyc_status === 'approved' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-rose-500" />}
-                        </div>
-                        <p className="text-xs text-zinc-500">@{c.slug}</p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-rose-600/15 px-3 py-1 text-xs font-semibold text-rose-300">
-                      {formatBRL(c.preco_mensal_centavos)}/mês
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* Diferenciais */}
         <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-10 2xl:max-w-[1520px]">
