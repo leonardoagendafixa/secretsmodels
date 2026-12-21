@@ -35,7 +35,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Rotas protegidas que exigem login
-  const protectedPaths = ['/painel', '/admin', '/assinaturas', '/mensagens', '/suporte'];
+  const protectedPaths = ['/painel', '/admin', '/assinaturas', '/mensagens'];
   const isProtected = protectedPaths.some((p) => pathname.startsWith(p));
 
   if (isProtected && !user) {

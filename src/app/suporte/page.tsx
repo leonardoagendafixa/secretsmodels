@@ -47,6 +47,15 @@ async function SuporteContent() {
           className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
         >
           <h2 className="text-base font-bold text-white">Novo Chamado</h2>
+          {!user && (
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="Seu e-mail para retorno"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-zinc-100 focus:border-rose-500 focus:outline-none"
+            />
+          )}
           <input
             type="text"
             name="assunto"

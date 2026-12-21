@@ -368,6 +368,35 @@ async function CreatorProfileContent({
                   ? 'Nenhuma mídia publicada ainda.'
                   : 'Nenhuma publicação ainda.'}
               </p>
+            ) : activeTab === 'midias' ? (
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {visiblePosts.flatMap((post) => {
+                  const locked = post.visibilidade !== 'free' && !isSubscribed;
+                  return (post.post_media ?? []).map((m) => (
+                    <div
+                      key={m.id}
+                      className="relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60"
+                    >
+                      {!locked ? (
+                        <ProtectedMedia
+                          path={m.storage_path}
+                          tipo={m.tipo}
+                          postId={post.id}
+                        />
+                      ) : (
+                        <div className="flex h-full flex-col items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-rose-950/25 p-3 text-center">
+                          <Lock className="h-6 w-6 text-zinc-400" />
+                          <span className="mt-2 text-[11px] font-medium text-zinc-400">
+                            {post.visibilidade === 'ppv'
+                              ? formatBRL(post.preco_centavos)
+                              : 'Assinantes'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ));
+                })}
+              </div>
             ) : (
               <div className="mt-4 space-y-4">
                 {visiblePosts.map((post) => {
