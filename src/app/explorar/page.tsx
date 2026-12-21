@@ -4,7 +4,9 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Navbar } from '@/components/Navbar';
 import { formatBRL } from '@/lib/format';
-import { Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles, CheckCircle2 } from 'lucide-react';
+
+export const instant = false;
 
 async function ExplorarContent({
   searchParams,
@@ -16,7 +18,7 @@ async function ExplorarContent({
 
   let query = supabase
     .from('creator_profiles')
-    .select('id, slug, nome, bio, avatar_path, capa_path, preco_mensal_centavos')
+    .select('id, slug, nome, bio, avatar_path, capa_path, preco_mensal_centavos, kyc_status')
     .eq('status', 'active')
     .order('created_at', { ascending: false });
 
@@ -130,9 +132,14 @@ async function ExplorarContent({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h2 className="truncate text-base font-bold text-white group-hover:text-rose-400 transition">
-                          {creator.nome}
-                        </h2>
+                        <div className="flex items-center gap-1.5">
+                          <h2 className="truncate text-base font-bold text-white group-hover:text-rose-400 transition">
+                            {creator.nome}
+                          </h2>
+                          {creator.kyc_status === 'approved' && (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-rose-500" />
+                          )}
+                        </div>
                         <p className="text-xs text-zinc-500">@{creator.slug}</p>
                       </div>
                     </div>
